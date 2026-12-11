@@ -1,0 +1,3 @@
+task: comfort_arrow_length_sweep_no_labels
+include: _mc_template_yaml
+process_docs: !function utils.process_arrow_length_sweep_no_labels_docs

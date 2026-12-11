@@ -229,7 +229,7 @@ def _grouped_bar(
     plt.close(fig)
 
 
-def plot_arrow(rows: list[dict[str, Any]], output: Path) -> None:
+def plot_arrow(rows: list[dict[str, Any]], output: Path, *, no_labels: bool = False) -> None:
     overall = grouped_means(rows, ("experiment_condition", "answer_format"), ("score",))
     lengths = [name for name in ("0.25", "0.45", "0.70", "0.90", "1.15", "1.50") if any(row["experiment_condition"] == name for row in overall)]
     fig, ax = plt.subplots(figsize=(9, 5.5))
@@ -253,11 +253,11 @@ def plot_arrow(rows: list[dict[str, Any]], output: Path) -> None:
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
     ax.set_xlabel("Arrow length / reference bbox diagonal")
     ax.set_ylabel("Accuracy")
-    ax.set_title("Arrow-Length Sweep: Object vs Direction Answers")
+    ax.set_title("Arrow-Length Sweep: Object vs Direction Answers" + (" (No Image Labels)" if no_labels else ""))
     ax.grid(alpha=0.25)
     ax.legend(frameon=False)
     fig.tight_layout()
-    fig.savefig(output / "arrow_length_accuracy.png", dpi=200)
+    fig.savefig(output / ("arrow_length_no_labels_accuracy.png" if no_labels else "arrow_length_accuracy.png"), dpi=200)
     plt.close(fig)
 
 
@@ -343,7 +343,7 @@ def main() -> int:
     if full:
         tables["full_map_inversion"] = grouped_means(full, ("experiment_condition", "mapping_format"), ("mapping_edge_accuracy", "mapping_exact_accuracy", "parse_success"))
         _grouped_bar(tables["full_map_inversion"], "experiment_condition", "mapping_format", "mapping_edge_accuracy", MAPPING_COLORS, "Full-Map Inversion Edge Accuracy", output / "full_map_inversion.png")
-    for experiment in ("arrow_length_sweep", "arrow_label_endpoint", "map_ablation", "binary_axis", "oracle_ladder"):
+    for experiment in ("arrow_length_sweep", "arrow_length_sweep_no_labels", "arrow_label_endpoint", "map_ablation", "binary_axis", "oracle_ladder"):
         rows = submissions.get(experiment, [])
         if not rows:
             continue
@@ -353,8 +353,8 @@ def main() -> int:
                 row["chance_adjusted_accuracy"] = 2.0 * row["score"] - 1.0
         tables[f"{experiment}_by_relation"] = grouped_means(rows, ("experiment_condition", "answer_format", "relation"), ("score",))
         tables[f"{experiment}_paired"] = paired_outcomes(rows)
-        if experiment == "arrow_length_sweep":
-            plot_arrow(rows, output)
+        if experiment in {"arrow_length_sweep", "arrow_length_sweep_no_labels"}:
+            plot_arrow(rows, output, no_labels=experiment == "arrow_length_sweep_no_labels")
         elif experiment == "arrow_label_endpoint":
             plot_arrow_label_position(rows, output)
         elif experiment == "map_ablation":

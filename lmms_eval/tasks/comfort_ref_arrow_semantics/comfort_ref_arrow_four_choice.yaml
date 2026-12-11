@@ -1,0 +1,3 @@
+task: comfort_ref_arrow_four_choice
+include: _default_template_yaml
+process_docs: !function utils.process_four_choice_docs

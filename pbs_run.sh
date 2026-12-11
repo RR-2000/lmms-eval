@@ -1,6 +1,6 @@
 #!/bin/bash
-#PBS -N lmms-kubric_movi_a_direction_object_relative_direction_axis_overlay_dirclr_style_noise
-#PBS -l select=1:ncpus=8:ngpus=1:mem=32gb:host=cvml12
+#PBS -N lmms-comfort-fixed-ref-yaw-inventory-8
+#PBS -l select=1:ncpus=8:ngpus=1:mem=32gb:host=cvml03
 
 # Activate the Conda environment
 # source /apps/miniconda3/etc/profile.d/conda.sh
@@ -55,6 +55,7 @@ conda activate /home/ramanathan/.conda/envs/lmms
 # COMFORT_REPRESENTATION_SUITE=orientation  comfort_coordinate_representation_analysis
 # comfort_gt_component_facing_direction_no_bbox
 # comfort_gt_component_facing_direction_flip
+# spatialmqa_4_direction
 # kubric_movi_a_direction_object_relative_direction_representation_noise
 # KUBRIC_RELATIVE_REPRESENTATION_SUITE=core
 # KUBRIC_RELATIVE_REPRESENTATION_SUITE=detection
@@ -74,16 +75,16 @@ conda activate /home/ramanathan/.conda/envs/lmms
 # LMMS_EVAL_VIEWPOINT_HINT_EXCLUDE_GOLD_ANSWER=1 \
 # LMMS_EVAL_DIRECTION_VECTOR_BALANCE_FAMILIES=1 \
 # THINKING_FORMAT=1 \
-KUBRIC_RELATIVE_REPRESENTATION_SUITE=all \
-KUBRIC_RELATIVE_REPRESENTATION_DEBUG=1 \
-KUBRIC_RELATIVE_REPRESENTATION_DEBUG_DIR=/home/ramanathan/VLM/lmms-eval/outputs/kubric_movi_a_direction_object_relative_direction_axis_overlay_dirclr_style_noise_8/prompt_images \
+# KUBRIC_RELATIVE_REPRESENTATION_SUITE=all \
+# KUBRIC_RELATIVE_REPRESENTATION_DEBUG=1 \
+# KUBRIC_RELATIVE_REPRESENTATION_DEBUG_DIR=/home/ramanathan/VLM/lmms-eval/outputs/kubric_movi_a_direction_object_relative_direction_axis_overlay_dirclr_style_noise_8/prompt_images \
 python -m lmms_eval \
   --model qwen3_vl_experiments \
   --model_args max_num_frames=32,pretrained="Qwen/Qwen3-VL-8B-Instruct" \
-  --tasks kubric_movi_a_direction_object_relative_direction_axis_overlay_dirclr_style_noise \
+  --tasks comfort_fixed_camera_ref_rotations_direction_object_scene_inventory \
   --batch_size 1 \
   --limit -1 \
-  --output_path /home/ramanathan/VLM/lmms-eval/outputs/kubric_movi_a_direction_object_relative_direction_axis_overlay_dirclr_style_noise_8
+  --output_path /home/ramanathan/VLM/lmms-eval/outputs/comfort_fixed_camera_ref_rotations_direction_object_scene_inventory_8
   # --output_path /home/ramanathan/VLM/lmms-eval/outputs/3dsrbench_direction_object_direct_answer_0
   # --output_path /home/ramanathan/VLM/lmms-eval/outputs/kubric_movi_a_viewpoint_pred_No_GT_6
   # --output_path /home/ramanathan/VLM/lmms-eval/outputs/kubric_movi_a_obj_vs_dir_0

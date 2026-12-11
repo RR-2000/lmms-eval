@@ -1,0 +1,3 @@
+task: comfort_ref_arrow_clock_heading
+include: _default_template_yaml
+process_docs: !function utils.process_clock_heading_docs

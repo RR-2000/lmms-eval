@@ -2074,6 +2074,13 @@ class Qwen3_VL_Experiments(lmms):
                 else:
                     inputs = inputs.to(self.device)
 
+                # Specialized subclasses can run read-only prefill analyses
+                # (for example layer-window attention knockout) without
+                # duplicating this model's media preprocessing/generation path.
+                prefill_analysis = getattr(self, "_analyze_prefill", None)
+                if callable(prefill_analysis):
+                    prefill_analysis(inputs=inputs, chunk=chunks[idx], contexts=contexts)
+
                 # Optional per-request override
                 save_attn = bool(gen_kwargs.pop("save_attention", save_attn_default))
                 save_dir = gen_kwargs.pop("save_attention_dir", None) or os.environ.get(

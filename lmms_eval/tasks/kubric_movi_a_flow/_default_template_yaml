@@ -1,0 +1,26 @@
+dataset_path: parquet
+dataset_kwargs:
+  data_files:
+    test: /home/ramanathan/data/movi_a_flow/qa.parquet
+test_split: test
+output_type: generate_until
+doc_to_visual: !function utils.doc_to_visual
+doc_to_text: !function utils.doc_to_text
+doc_to_target: !function utils.doc_to_target
+process_results: !function utils.process_results
+generation_kwargs:
+  max_new_tokens: 8
+  temperature: 0
+  do_sample: false
+lmms_eval_specific_kwargs:
+  default:
+    pre_prompt: "These are unmodified ordered RGB frames from a 12 FPS rigid-body simulation. No measurements or visual annotations are provided."
+metric_list:
+  - metric: accuracy
+    aggregation: !function utils.aggregate_accuracy
+    higher_is_better: true
+  - metric: parse_success
+    aggregation: !function utils.aggregate_parse_success
+    higher_is_better: true
+metadata:
+  - version: 1.0

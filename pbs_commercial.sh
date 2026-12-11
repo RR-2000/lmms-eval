@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N COM-Kubric_new
+#PBS -N COM-FrameBind-Datasets
 #PBS -l select=1:ncpus=8:ngpus=1:mem=32gb:host=cvml10
 
 # Activate the Conda environment
@@ -22,7 +22,7 @@ conda activate lmms
 
 # LMMS_EVAL_EXPERIMENTS_ATTENTION_DIR=./experiment_artifacts_3dsr_split/qwen3_4B_GT_0_Blank LMMS_EVAL_EXPERIMENTS_SAVE_ATTN=1 \
 # LMMS_EVAL_INCLUDE_LOCATION_TEXT=0 \
-export OPENAI_API_KEY="<YOUR_OPENAI_API_KEY_HERE>"
+export OPENAI_API_KEY="<>"
 # LMMS_MASK_IMAGE=1 \
 # LMMS_EVAL_INCLUDE_GT_HELP_TEXT=0 \
 # python -m lmms_eval \
@@ -31,22 +31,24 @@ export OPENAI_API_KEY="<YOUR_OPENAI_API_KEY_HERE>"
 #   --tasks 3dsrbench_parquet \
 #   --batch_size 1 \
 #   --limit -1 \
+#   --gen_kwargs max_completion_tokens=16384 \
 #   --output_path /home/ramanathan/VLM/lmms-eval/outputs/3DSR_Commercial_Blank
 
 
 model=openai
-model_type=gpt-5.6-luna #gpt-5.4-nano
-task=kubric_movi_a_viewpoint_clean_better_sample #kubric_movi_a_viewpoint_clean_better_sample, 3dsrbench_parquet, kubric_movi_a, kubric_movi_a_viewpoint_clean, kubric_movi_a_direction_object, 3dsrbench_direction_object
+model_type=gpt-6-luna #gpt-6.1-sol  #gpt-5.4-nano
+task=${TASK:?Submit this script with TASK set to exactly one lmms-eval task}
+output_path=${OUTPUT_PATH:-/home/ramanathan/VLM/lmms-eval/outputs/framebind_optimized_datasets_GPT6_1_Sol/${task}}
 conda activate lmms
 
 python -m lmms_eval \
   --model $model \
   --model_args model=$model_type \
   --gen_kwargs max_new_tokens=16384 \
-  --tasks $task \
+  --tasks "$task" \
   --batch_size 1 \
   --limit -1 \
-  --output_path /home/ramanathan/VLM/lmms-eval/outputs/kubric_movi_a_viewpoint_clean_better_sample_GPT5_6_Luna
+  --output_path "$output_path"
 
 # LMMS_EVAL_EXPERIMENTS_ATTENTION_DIR=./experiment_artifacts_3dsr_split/qwen3_4B_GT_0_Blank LMMS_EVAL_EXPERIMENTS_SAVE_ATTN=1 \
 # LMMS_EVAL_INCLUDE_LOCATION_TEXT=0 \
@@ -66,12 +68,6 @@ python -m lmms_eval \
 #   #   LMMS_MASK_IMAGE=1 \
 #   #   LMMS_EVAL_INCLUDE_GT_HELP_TEXT="${gt_help_text}" \
 #   #     python -m lmms_eval \
-#   #     --model $model \
-#   #     --model_args model=$model_type \
-#   #     --tasks $task \
-#   #     --batch_size 1 \
-#   #     --limit -1 \
-#   #     --output_path "/home/ramanathan/VLM/lmms-eval/outputs/${task}_Commercial_GT_${gt_help_text}_Blank"
 #   # fi
 # done
 

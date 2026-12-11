@@ -89,6 +89,7 @@ AVAILABLE_SIMPLE_MODELS = {
     "qwen3_omni": "Qwen3_Omni",
     "qwen3_vl": "Qwen3_VL",
     "qwen3_vl_experiments": "Qwen3_VL_Experiments",
+    "qwen3_vl_flow": "Qwen3_VL_Flow",
     "qwen3_5": "Qwen3_5",
     "qwen3_5_experiments": "Qwen3_5_Experiments",
     "reka": "Reka",

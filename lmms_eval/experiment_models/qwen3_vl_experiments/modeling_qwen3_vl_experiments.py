@@ -485,6 +485,32 @@ class Qwen3VLTextAttention(nn.Module):
         if past_key_values is not None:
             key_states, value_states = past_key_values.update(key_states, value_states, self.layer_idx)
 
+        # Optional causal-flow intervention.  The regular model never sets
+        # this attribute; qwen3_vl_flow installs it only for selected layers
+        # during an extra prefill pass.  It removes specified query->key
+        # edges while preserving the ordinary causal/padding mask.
+        flow = getattr(self, "_flow_knockout", None)
+        if flow is not None and int(query_states.shape[-2]) == int(flow["sequence_length"]):
+            if flow["kind"] == "cross_frame":
+                frame_ids = flow["frame_ids"].to(query_states.device)
+                blocked = (
+                    frame_ids[:, :, None].ge(0)
+                    & frame_ids[:, None, :].ge(0)
+                    & frame_ids[:, :, None].ne(frame_ids[:, None, :])
+                )
+            else:
+                query_mask = flow["query_mask"].to(query_states.device)
+                key_mask = flow["key_mask"].to(query_states.device)
+                blocked = query_mask[:, :, None] & key_mask[:, None, :]
+            if bool(blocked.any()):
+                additive = torch.zeros(
+                    (blocked.shape[0], 1, blocked.shape[1], blocked.shape[2]),
+                    dtype=query_states.dtype,
+                    device=query_states.device,
+                )
+                additive.masked_fill_(blocked[:, None], torch.finfo(query_states.dtype).min)
+                attention_mask = additive if attention_mask is None else attention_mask + additive
+
         attention_interface: Callable = ALL_ATTENTION_FUNCTIONS.get_interface(
             self.config._attn_implementation, eager_attention_forward
         )

@@ -1,0 +1,3 @@
+task: kubric_movi_a_flow_greatest_path_five
+include: _default_template_yaml
+process_docs: !function utils.process_path_docs

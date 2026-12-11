@@ -1,0 +1,10 @@
+group: comfort_ref_arrow_semantics_suite
+task:
+  - comfort_ref_arrow_single_alignment
+  - comfort_ref_arrow_two_choice
+  - comfort_ref_arrow_four_choice
+  - comfort_ref_arrow_correction
+  - comfort_ref_arrow_front_back_axis
+  - comfort_ref_arrow_clock_heading
+  - comfort_ref_arrow_object_specific_prompt
+  - comfort_ref_arrow_prompt_ladder

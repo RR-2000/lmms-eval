@@ -1,0 +1,3 @@
+task: comfort_ref_arrow_two_choice
+include: _default_template_yaml
+process_docs: !function utils.process_two_choice_docs

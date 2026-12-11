@@ -1,0 +1,3 @@
+task: kubric_movi_a_flow_left_right
+include: _default_template_yaml
+process_docs: !function utils.process_left_right_docs

@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N lmms-cross-internvl3_5
+#PBS -N lmms-cross-qwen3_vl
 #PBS -l select=1:ncpus=8:ngpus=1:mem=14gb:host=cvml01
 
 # Activate the Conda environment
@@ -25,11 +25,11 @@ nvidia-smi
 # internvideo3, yanziang/InternVideo3-8B-Instruct
 # transformers=5.5.4, transformers<5.0
 
-model=internvl3_5
-model_weights=OpenGVLab/InternVL3_5-8B
+model=qwen3_vl_experiments
+model_weights=Qwen/Qwen3-VL-8B-Instruct
 model_type=gpt-5.6-luna
-tasks=(comfort_gt_help_components comfort_full_map_inversion comfort_arrow_length_sweep comfort_map_ablation comfort_option_permutation)
-conda activate /home/ramanathan/.conda/envs/lmms2
+tasks=(comfort_arrow_length_sweep_no_labels) #(comfort_gt_help_components comfort_full_map_inversion comfort_arrow_length_sweep comfort_map_ablation comfort_option_permutation)
+conda activate /home/ramanathan/.conda/envs/lmms
 # ,attn_implementation=sdpa,model=$model_type,
 # --gen_kwargs max_new_tokens=4096
 for task in "${tasks[@]}"; do

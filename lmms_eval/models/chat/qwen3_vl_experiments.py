@@ -76,9 +76,62 @@ def _motion_trace_update(doc, **fields) -> None:
         os.replace(temporary, path)
 
 
+_FIRST_TOKEN_LOCK = threading.Lock()
+_OPTION_LETTERS = "ABCDEFGH"
+
+
+def _first_token_probs_dir() -> str:
+    """Opt-in: when set, write first generated-token probabilities per request."""
+    return os.getenv("LMMS_FIRST_TOKEN_PROBS_DIR", "").strip()
+
+
 @register_model("qwen3_vl_experiments_chat")
 class Qwen3_VL_Experiments(Qwen3_VL_ExperimentsSimple):
     is_simple = False
+
+    def _option_letter_token_ids(self) -> dict[str, list[int]]:
+        cached = getattr(self, "_letter_token_ids", None)
+        if cached is None:
+            cached = {}
+            for letter in _OPTION_LETTERS:
+                ids = set()
+                for variant in (letter, f" {letter}"):
+                    encoded = self.tokenizer.encode(variant, add_special_tokens=False)
+                    if len(encoded) == 1:
+                        ids.add(int(encoded[0]))
+                cached[letter] = sorted(ids)
+            self._letter_token_ids = cached
+        return cached
+
+    def _write_first_token_probs(self, root, first_logits, doc_id, task, split, trace_docs, answers) -> None:
+        """Append option-letter probabilities of the first generated token to <root>/<task>.jsonl."""
+        import torch
+
+        probs = torch.softmax(first_logits.float(), dim=-1).cpu()
+        letter_ids = self._option_letter_token_ids()
+        for b in range(probs.shape[0]):
+            row = probs[b]
+            letter_probs = {letter: float(row[ids].sum()) for letter, ids in letter_ids.items() if ids}
+            top = torch.topk(row, k=10)
+            doc = trace_docs[b] if b < len(trace_docs) and isinstance(trace_docs[b], dict) else {}
+            record = {
+                "task": task[b],
+                "split": split[b],
+                "doc_id": int(doc_id[b]),
+                "qid": doc.get("qid"),
+                "letter_probs": letter_probs,
+                "letter_mass": sum(letter_probs.values()),
+                "top10": [
+                    {"token": self.tokenizer.decode([int(i)]), "id": int(i), "prob": float(p)}
+                    for p, i in zip(top.values.tolist(), top.indices.tolist())
+                ],
+                "response": answers[b] if b < len(answers) else None,
+            }
+            path = Path(root) / f"{task[b]}.jsonl"
+            with _FIRST_TOKEN_LOCK:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     def generate_until(self, requests: List[Instance]) -> List[GenerationResult]:
         res = []
@@ -243,8 +296,13 @@ class Qwen3_VL_Experiments(Qwen3_VL_ExperimentsSimple):
                     option_texts_per_sample=option_texts_per_sample,
                 )
             else:
+                probs_dir = _first_token_probs_dir()
+                if probs_dir:
+                    generate_kwargs = {**generate_kwargs, "output_logits": True, "return_dict_in_generate": True}
                 cont = self.model.generate(**inputs, **generate_kwargs)
                 sequences = cont.sequences if hasattr(cont, "sequences") else cont
+                logits = getattr(cont, "logits", None) if probs_dir else None
+                first_step_logits = logits[0] if logits else None
             end_time = time.time()
 
             generated_ids_trimmed = [out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, sequences)]
@@ -256,6 +314,11 @@ class Qwen3_VL_Experiments(Qwen3_VL_ExperimentsSimple):
 
             total_elapsed_time += end_time - start_time
             total_tokens += sum(len(ids) for ids in generated_ids_trimmed)
+
+            if not save_attn and first_step_logits is not None:
+                self._write_first_token_probs(
+                    _first_token_probs_dir(), first_step_logits, doc_id, task, split, trace_docs, answers
+                )
 
             for i, (ans, context) in enumerate(zip(answers, texts)):
                 decoded_response = ans

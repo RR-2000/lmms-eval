@@ -360,8 +360,9 @@ def _draw_reference_direction_arrows_with_scale(
     directions: Iterable[str] = base.DIRECTIONS,
     label_at_tail: bool = False,
     label_position: float | None = None,
+    show_labels: bool = True,
 ) -> Image.Image:
-    """Draw the labeled semantic axes with configurable arrow length."""
+    """Draw semantic axes with configurable arrow length and optional labels."""
     output = image.copy()
     reference = get_reference_object(doc)
     left, top, right, bottom = bbox_to_pixels(reference, output)
@@ -386,7 +387,7 @@ def _draw_reference_direction_arrows_with_scale(
             _direction_screen_direction(doc, direction),
             length,
             DIRECTION_ARROW_COLORS[direction],
-            direction,
+            direction if show_labels else "",
             width,
             output,
             label_at_tail=label_at_tail,

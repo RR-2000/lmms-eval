@@ -1,0 +1,43 @@
+dataset_path: json
+dataset_name: null
+dataset_kwargs:
+  data_files:
+    test: /home/ramanathan/data/COMFORT_Multi_3D_Fixed_Camera_Ref_Rotations/scenes.jsonl
+test_split: test
+output_type: generate_until
+doc_to_visual: !function utils.doc_to_visual
+doc_to_text: !function utils.doc_to_text
+doc_to_target: !function utils.doc_to_target
+process_results: !function utils.process_results
+
+generation_kwargs:
+  max_new_tokens: 24
+  temperature: 0.0
+  top_p: 1.0
+  num_beams: 1
+  do_sample: false
+
+metric_list:
+  - metric: accuracy
+    aggregation: !function utils.aggregate_accuracy
+    higher_is_better: true
+  - metric: parse_success_rate
+    aggregation: !function utils.aggregate_parse_success_rate
+    higher_is_better: true
+  - metric: group_all_correct
+    aggregation: !function utils.aggregate_group_all_correct
+    higher_is_better: true
+  - metric: rotation_all_correct
+    aggregation: !function utils.aggregate_rotation_all_correct
+    higher_is_better: true
+  - metric: submission
+    aggregation: !function utils.aggregate_results_for_submission
+    higher_is_better: false
+
+lmms_eval_specific_kwargs:
+  default:
+    pre_prompt: ""
+    post_prompt: "Answer only with the requested word, color, or clock value."
+
+metadata:
+  - version: 1.0

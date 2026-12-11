@@ -1,0 +1,3 @@
+task: kubric_movi_a_flow_faster_two
+include: _default_template_yaml
+process_docs: !function utils.process_faster_docs

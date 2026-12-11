@@ -101,13 +101,21 @@ def _conditioned_doc(doc: dict, experiment: str, condition: str) -> dict:
 
 
 def process_arrow_length_sweep_docs(dataset: Dataset) -> Dataset:
+    return _process_arrow_length_sweep_docs(dataset, "arrow_length_sweep")
+
+
+def process_arrow_length_sweep_no_labels_docs(dataset: Dataset) -> Dataset:
+    return _process_arrow_length_sweep_docs(dataset, "arrow_length_sweep_no_labels")
+
+
+def _process_arrow_length_sweep_docs(dataset: Dataset, experiment: str) -> Dataset:
     records = []
     for doc in _normalized_docs(dataset, all_permutations=False):
         for name, scale, minimum in ARROW_LENGTHS:
-            record = _conditioned_doc(doc, "arrow_length_sweep", name)
+            record = _conditioned_doc(doc, experiment, name)
             record.update({"arrow_length_scale": scale, "arrow_minimum_pixels": minimum})
             records.append(record)
-    return _finish(records, "arrow_length_sweep")
+    return _finish(records, experiment)
 
 
 def process_arrow_label_endpoint_docs(dataset: Dataset) -> Dataset:
@@ -420,12 +428,13 @@ def _save_debug(doc: dict, image: Image.Image) -> None:
 def doc_to_visual(doc):
     image = base.doc_to_visual(doc)[0]
     experiment = str(doc["diagnostic_experiment"])
-    if experiment == "arrow_length_sweep":
+    if experiment in {"arrow_length_sweep", "arrow_length_sweep_no_labels"}:
         image = aids._draw_reference_direction_arrows_with_scale(
             doc,
             image,
             length_scale=float(doc["arrow_length_scale"]),
             minimum_length=float(doc["arrow_minimum_pixels"]),
+            show_labels=experiment != "arrow_length_sweep_no_labels",
         )
     elif experiment == "arrow_label_endpoint":
         image = aids._draw_reference_direction_arrows_with_scale(
@@ -503,6 +512,11 @@ def _mc_prompt(doc: dict, lmms_eval_specific_kwargs=None) -> str:
         aid_text = (
             "Four labeled reference-relative arrows are overlaid on the reference object. "
             f"Their length is {doc['arrow_length_scale']} times the reference bbox diagonal."
+        )
+    elif experiment == "arrow_length_sweep_no_labels":
+        aid_text = (
+            aids.describe_symbolic_direction_arrows(doc)
+            + f" Their length is {doc['arrow_length_scale']} times the reference bbox diagonal."
         )
     elif experiment == "arrow_label_endpoint":
         label_position = float(doc["arrow_label_position"])

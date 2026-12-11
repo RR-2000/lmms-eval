@@ -1,0 +1,9 @@
+group: kubric_movi_a_flow
+task:
+  - kubric_movi_a_flow_identify_target
+  - kubric_movi_a_flow_moved_stationary
+  - kubric_movi_a_flow_faster_two
+  - kubric_movi_a_flow_left_right
+  - kubric_movi_a_flow_collision
+  - kubric_movi_a_flow_greatest_path_five
+  - kubric_movi_a_flow_direction_five
